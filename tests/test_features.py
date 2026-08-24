@@ -6,16 +6,16 @@ from src.features.build_features import (
 )
 
 
-def sample_demand_data() -> pd.DataFrame:
+def sample_demand_data(periods: int = 30) -> pd.DataFrame:
     return pd.DataFrame(
         {
             "hour_timestamp": pd.date_range(
                 "2025-01-01",
-                periods=30,
+                periods=periods,
                 freq="h",
             ),
-            "pickup_community_area": [8] * 30,
-            "trip_count": list(range(30)),
+            "pickup_community_area": [8] * periods,
+            "trip_count": list(range(periods)),
         }
     )
 
@@ -52,3 +52,15 @@ def test_lag_24h():
     assert result.iloc[24]["lag_24h"] == 0
 
     assert result.iloc[25]["lag_24h"] == 1
+
+
+def test_lag_168h():
+    df = sample_demand_data(periods=200)
+
+    result = add_lag_features(df)
+
+    assert pd.isna(result.iloc[167]["lag_168h"])
+
+    assert result.iloc[168]["lag_168h"] == 0
+
+    assert result.iloc[169]["lag_168h"] == 1

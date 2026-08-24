@@ -76,9 +76,7 @@ def test_timestamp_is_datetime():
 
     cleaned = clean_dataframe(df)
 
-    assert pd.api.types.is_datetime64_any_dtype(
-        cleaned["trip_start_timestamp"]
-    )
+    assert pd.api.types.is_datetime64_any_dtype(cleaned["trip_start_timestamp"])
 
 
 def test_invalid_community_area_removed():

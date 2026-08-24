@@ -30,6 +30,8 @@ data/processed/*
 
 # MLflow
 mlruns/
+mlartifacts/
+*.db
 
 # Testing
 .pytest_cache/

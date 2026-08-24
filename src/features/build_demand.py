@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pandas as pd
 
-
 INPUT_DIR = Path("data/processed")
 
 OUTPUT_DIR = Path("data/features")
@@ -11,19 +10,12 @@ OUTPUT_FILE = OUTPUT_DIR / "hourly_demand.parquet"
 
 
 def load_processed_data() -> pd.DataFrame:
-    files = list(
-        INPUT_DIR.rglob("*.parquet")
-    )
+    files = list(INPUT_DIR.rglob("*.parquet"))
 
     if not files:
-        raise RuntimeError(
-            "No processed parquet files found."
-        )
+        raise RuntimeError("No processed parquet files found.")
 
-    frames = [
-        pd.read_parquet(file)
-        for file in files
-    ]
+    frames = [pd.read_parquet(file) for file in files]
 
     return pd.concat(
         frames,
@@ -36,10 +28,7 @@ def build_hourly_demand(
 ) -> pd.DataFrame:
     df = df.copy()
 
-    df["hour_timestamp"] = (
-        df["trip_start_timestamp"]
-        .dt.floor("h")
-    )
+    df["hour_timestamp"] = df["trip_start_timestamp"].dt.floor("h")
 
     observed = (
         df.groupby(
@@ -74,18 +63,12 @@ def build_hourly_demand(
         ],
     )
 
-    demand = (
-        observed.reindex(
-            full_index,
-            fill_value=0,
-        )
-        .reset_index()
-    )
+    demand = observed.reindex(
+        full_index,
+        fill_value=0,
+    ).reset_index()
 
-    demand["trip_count"] = (
-        demand["trip_count"]
-        .astype("int32")
-    )
+    demand["trip_count"] = demand["trip_count"].astype("int32")
 
     return demand
 
@@ -95,9 +78,7 @@ def main() -> None:
 
     df = load_processed_data()
 
-    print(
-        f"Loaded {len(df):,} trips"
-    )
+    print(f"Loaded {len(df):,} trips")
 
     demand = build_hourly_demand(df)
 
@@ -111,14 +92,9 @@ def main() -> None:
         index=False,
     )
 
-    print(
-        f"Created {len(demand):,} "
-        f"demand observations"
-    )
+    print(f"Created {len(demand):,} demand observations")
 
-    print(
-        f"Saved: {OUTPUT_FILE}"
-    )
+    print(f"Saved: {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":

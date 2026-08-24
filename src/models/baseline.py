@@ -3,27 +3,18 @@ from pathlib import Path
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DATA_FILE = (
-    PROJECT_ROOT
-    / "data"
-    / "features"
-    / "training_features.parquet"
-)
+DATA_FILE = PROJECT_ROOT / "data" / "features" / "training_features.parquet"
+
 
 def load_data() -> pd.DataFrame:
     if not DATA_FILE.exists():
-        raise FileNotFoundError(
-            f"Training data not found: {DATA_FILE}"
-        )
+        raise FileNotFoundError(f"Training data not found: {DATA_FILE}")
 
     df = pd.read_parquet(DATA_FILE)
 
-    df["hour_timestamp"] = pd.to_datetime(
-        df["hour_timestamp"]
-    )
+    df["hour_timestamp"] = pd.to_datetime(df["hour_timestamp"])
 
     return df.sort_values("hour_timestamp")
 
@@ -59,10 +50,13 @@ def evaluate_baseline(
         y_pred,
     )
 
-    rmse = mean_squared_error(
-        y_true,
-        y_pred,
-    ) ** 0.5
+    rmse = (
+        mean_squared_error(
+            y_true,
+            y_pred,
+        )
+        ** 0.5
+    )
 
     return {
         "mae": mae,
@@ -99,17 +93,11 @@ def main() -> None:
     print("\nBaseline results")
     print("=" * 40)
 
-    print(
-        f"MAE:  {metrics['mae']:.2f}"
-    )
+    print(f"MAE:  {metrics['mae']:.2f}")
 
-    print(
-        f"RMSE: {metrics['rmse']:.2f}"
-    )
+    print(f"RMSE: {metrics['rmse']:.2f}")
 
-    print(
-        f"Rows: {int(metrics['rows']):,}"
-    )
+    print(f"Rows: {int(metrics['rows']):,}")
 
 
 if __name__ == "__main__":
