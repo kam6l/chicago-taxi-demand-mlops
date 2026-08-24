@@ -1,0 +1,12 @@
+[project]
+name = "chicago-taxi-demand-mlops"
+version = "0.1.0"
+description = "End-to-end MLOps project for Chicago taxi demand forecasting"
+requires-python = ">=3.12,<3.13"
+
+[tool.ruff]
+line-length = 88
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
