@@ -41,7 +41,7 @@ def build_hourly_demand(
         .dt.floor("h")
     )
 
-    demand = (
+    observed = (
         df.groupby(
             [
                 "hour_timestamp",
@@ -49,9 +49,42 @@ def build_hourly_demand(
             ]
         )
         .size()
-        .reset_index(
-            name="trip_count"
+        .rename("trip_count")
+    )
+
+    start_time = df["hour_timestamp"].min()
+    end_time = df["hour_timestamp"].max()
+
+    hours = pd.date_range(
+        start=start_time,
+        end=end_time,
+        freq="h",
+    )
+
+    areas = range(1, 78)
+
+    full_index = pd.MultiIndex.from_product(
+        [
+            hours,
+            areas,
+        ],
+        names=[
+            "hour_timestamp",
+            "pickup_community_area",
+        ],
+    )
+
+    demand = (
+        observed.reindex(
+            full_index,
+            fill_value=0,
         )
+        .reset_index()
+    )
+
+    demand["trip_count"] = (
+        demand["trip_count"]
+        .astype("int32")
     )
 
     return demand
